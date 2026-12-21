@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>맨 앞자리 탐정</title>
+<!-- meta:v2 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정필 수심명">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="맨 앞자리 탐정">
+<meta property="og:description" content="DataSci 6 부록 — 벤포드 법칙 분포, 2의 거듭제곱 맨 앞자리 세기, 내 숫자를 붙여 넣어 맨 앞자리 분포 확인(저장 안 함)">
+<meta property="og:url" content="https://woojuntaek-lgtm.github.io/first-digit/">
+<meta name="twitter:card" content="summary">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="맨 앞자리 탐정">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f1e7'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%232f7d5b' font-family='sans-serif' font-weight='700'%3E%EB%A7%A8%3C/text%3E%3C/svg%3E">
+<meta name="description" content="DataSci 6 부록 — 벤포드 법칙 분포, 2의 거듭제곱 맨 앞자리 세기, 내 숫자를 붙여 넣어 맨 앞자리 분포 확인(저장 안 함)">
+<style>:root{--bg:#f6f1e7;--card:#fffaf0;--card2:#f0e8d8;--fg:#2a2418;--mut:#6f6553;--line:#e0d5bf;--am:#2f7d5b;--ok:#5fcf8f;--bad:#ff7a6a;--sky:#8fc3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:22px;margin:8px 0 2px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:9px 2px;font-size:13px;font-weight:700}
+.tabs button.on{background:var(--am);color:#ffffff;border-color:var(--am)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 6px}.card p{margin:6px 0;font-size:14.5px}
+.mut{color:var(--mut);font-size:13px}
+.btn{display:inline-block;background:var(--am);color:#ffffff;border:0;border-radius:12px;padding:10px 15px;font-size:15px;font-weight:800;margin:4px 4px 4px 0}
+.btn.ghost{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+canvas{width:100%;display:block;border-radius:12px;background:#fffdf7;touch-action:manipulation}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--am)}
+input[type=number],select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:15px;max-width:100%}
+.res{background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.tl{border-left:2px solid var(--am);margin:8px 0 0 6px;padding-left:14px}.tl div{margin:0 0 10px;font-size:14px}.tl b{color:var(--am)}
+label.ck{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px;margin:6px 0;font-size:14.5px}
+label.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--am);flex:none}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px}
+.opt.ok{border-color:var(--ok);background:rgba(95,207,143,.15)}.opt.no{border-color:var(--bad);background:rgba(255,122,106,.12)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.note{font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.big{font-size:26px;font-weight:800}
+.foot{text-align:center;font-size:12px;color:#8a8a8a;margin:18px 0 calc(24px + env(safe-area-inset-bottom))}.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>맨 앞자리 탐정</h1>
+<p class="sub">숫자 뒤에 숨은 세상 6편 부록 · 정필 수심명</p>
+<div class="tabs"><button class="on" data-t="t1">① 법칙 보기</button><button data-t="t2">② 2를 곱하면</button><button data-t="t3">③ 내 숫자로</button></div>
+<section id="t1"><div class="card"><h2>1은 30%, 9는 4.6%</h2><canvas id="bc" width="520" height="230"></canvas><p class="mut">벤포드 법칙: 맨 앞자리가 d일 확률 = log₁₀(1 + 1/d). 회색 선은 '모두 11.1%'라는 직감.</p></div></section><section id="t2" hidden><div class="card"><h2>2, 4, 8, 16, 32, 64, 128…</h2><p>2의 1제곱부터 <b id="kv">100</b>제곱까지 맨 앞자리를 셉니다.</p><input type="range" id="k" min="10" max="1000" value="100" step="10"><canvas id="pc" width="520" height="200"></canvas><div class="res" id="pr"></div></div></section><section id="t3" hidden><div class="card"><h2>직접 해 보기</h2><p>가계부 지출, 동네 아파트 가격처럼 크기가 다양한 숫자를 붙여 넣으세요(쉼표·줄바꿈·공백으로 구분). 숫자는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
+<textarea id="tx" rows="5" style="width:100%;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:14px" placeholder="예: 12500 3400 189000 ..."></textarea>
+<div class="row"><button class="btn" id="go">세어 보기</button><button class="btn ghost" id="ex">예시 숫자 넣기(가상)</button></div><canvas id="uc" width="520" height="200"></canvas><div class="res" id="ur"></div>
+<p class="note">사람의 키, 시험 점수, 전화번호처럼 범위가 좁거나 정해 붙인 숫자는 따르지 않습니다. 맞지 않는다고 곧 부정인 것은 아닙니다. 단서와 증거는 다릅니다.</p></div></section>
+<p class="note">배움을 돕는 무료 앱입니다. '가상'이라고 표시한 예시와 모의 실험은 원리를 보여 주려고 만든 것이며, 실제 건강·금융 판단은 전문가와 상의하세요.</p>
+<div class="foot">정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">블로그</a> · 성찰과 배움을 돕는 무료 앱</div>
+</div>
+<script>
+(function(){"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var touched=false;document.addEventListener("pointerdown",function(){touched=true},{once:true});
+function buzz(ms){try{if(touched&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+$$("canvas").forEach(function(cv){cv.dataset.h=(cv.height/cv.width).toFixed(4)});
+function fit(cv){if(typeof cv==="string")cv=$(cv);var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(10,r.width);cv.width=Math.round(w*d);cv.height=Math.round(w*cv.dataset.h*d);var c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{c:c,w:w,h:w*cv.dataset.h}}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+var CUR="t1",DRAW={};
+$$(".tabs button").forEach(function(b){b.addEventListener("click",function(){$$(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});$$("section").forEach(function(s){s.hidden=s.id!==b.dataset.t});CUR=b.dataset.t;if(DRAW[CUR])DRAW[CUR]();window.scrollTo(0,0)})});
+window.addEventListener("resize",function(){if(DRAW[CUR])DRAW[CUR]()});
+function quiz(box,items){var el=$(box);items.forEach(function(q,qi){var d=document.createElement("div");d.className="card";d.innerHTML="<p><b>Q"+(qi+1)+". "+q.q+"</b></p>";q.o.forEach(function(o,i){var b=document.createElement("button");b.className="opt";b.textContent=o;b.addEventListener("click",function(){d.querySelectorAll(".opt").forEach(function(x,j){x.disabled=true;if(j===q.a)x.classList.add("ok")});if(i!==q.a)b.classList.add("no");buzz(i===q.a?20:60);var e=document.createElement("p");e.className="mut";e.innerHTML=(i===q.a?"정답! ":"아쉬워요. ")+q.e;d.appendChild(e)});d.appendChild(b)});el.appendChild(d)})}
+
+
+var BF=[1,2,3,4,5,6,7,8,9].map(function(d){return Math.log10(1+1/d)});
+function bars(cv,obs,lab){var F=fit(cv),c=F.c,w=F.w,h=F.h;c.clearRect(0,0,w,h);var bw=(w-20)/9,sc=(h-40)/.36;
+ c.strokeStyle="#b8ad97";c.setLineDash([4,4]);c.beginPath();c.moveTo(10,h-22-sc/9);c.lineTo(w-10,h-22-sc/9);c.stroke();c.setLineDash([]);
+ for(var d=0;d<9;d++){var x=10+d*bw;if(obs){c.fillStyle="#d98c3c";rr(c,x+bw*.12,h-22-obs[d]*sc,bw*.36,Math.max(1,obs[d]*sc),4);c.fill()}c.fillStyle="#2f7d5b";rr(c,obs?x+bw*.52:x+bw*.18,h-22-BF[d]*sc,obs?bw*.36:bw*.64,BF[d]*sc,4);c.fill();
+  c.fillStyle="#2a2418";c.font="12px sans-serif";c.textAlign="center";c.fillText(d+1,x+bw/2,h-6);if(!obs){c.font="bold 11px sans-serif";c.fillText((BF[d]*100).toFixed(1),x+bw/2,h-26-BF[d]*sc)}}
+ if(lab){c.textAlign="left";c.font="11px sans-serif";c.fillStyle="#d98c3c";c.fillText("■ "+lab,12,14);c.fillStyle="#2f7d5b";c.fillText("■ 벤포드",12+c.measureText("■ "+lab).width+12,14)}}
+DRAW.t1=function(){bars("#bc",null)};
+function lead2(k){var cnt=[0,0,0,0,0,0,0,0,0],l=0;for(var i=1;i<=k;i++){l+=Math.LOG10E*Math.log(2);var fr=l-Math.floor(l),d=Math.floor(Math.pow(10,fr)+1e-9);cnt[Math.min(9,Math.max(1,d))-1]++}return cnt}
+function dp(){var k=+$("#k").value;$("#kv").textContent=k;var c=lead2(k);bars("#pc",c.map(function(x){return x/k}),"2의 거듭제곱");$("#pr").innerHTML="맨 앞자리가 1인 경우 <b>"+c[0]+"번</b> ("+(c[0]/k*100).toFixed(1)+"%) · 9인 경우 "+c[8]+"번"+(k===100?"<br><span class='mut'>100제곱까지 정확히 30번, 벤포드의 30%와 딱 맞습니다.</span>":"")}
+$("#k").oninput=dp;DRAW.t2=dp;
+function cnt(){var v=($("#tx").value||"").replace(/[^0-9.\s,\n]/g," ").split(/[\s,\n]+/).map(function(s){return s.replace(/^0+/,"").replace(/^\./,"")}).filter(function(s){return /^[1-9]/.test(s)});var c=[0,0,0,0,0,0,0,0,0];v.forEach(function(s){c[+s[0]-1]++});var n=v.length;
+ if(!n){$("#ur").textContent="숫자를 찾지 못했습니다.";return}bars("#uc",c.map(function(x){return x/n}),"내 숫자 "+n+"개");$("#ur").innerHTML="숫자 <b>"+n+"개</b> · 맨 앞자리 1: "+(c[0]/n*100).toFixed(1)+"% (벤포드 30.1%) · 9: "+(c[8]/n*100).toFixed(1)+"% (벤포드 4.6%)"+(n<50?"<br><span class='mut'>숫자가 적으면 들쭉날쭉합니다. 수십 개 이상 넣어 보세요.</span>":"")}
+$("#go").onclick=cnt;$("#ex").onclick=function(){var a=[],x=1000;for(var i=0;i<300;i++){x*=Math.exp((Math.random()-.45)*.35);a.push(Math.round(x*(.5+Math.random())))}$("#tx").value=a.join(" ");cnt()};
+
+if(DRAW.t1)DRAW.t1();
+})();
+</script>
+</body>
+</html>
